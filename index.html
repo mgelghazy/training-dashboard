@@ -55,6 +55,14 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
 .af-lead{font-size:15px;color:var(--fg2);margin:4px 0 0;line-height:1.4;min-height:21px}
 .af-lead b{color:var(--fg);font-weight:600}
 .af-head{margin:0 0 14px}
+.af-headrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.af-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;margin-bottom:2px;box-shadow:0 0 0 2px var(--lime)}
+.af-greet{font-size:20px;line-height:26px;font-weight:600;margin:6px 0 0}
+.af-greet b{color:var(--lime);font-weight:700}
+.af-you{list-style:none;margin:12px 0 0;padding:14px var(--pad);display:grid;gap:10px}
+.af-you li{display:flex;gap:10px;font-size:15px;line-height:1.4;color:var(--fg)}
+.af-you li::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-top:7px}
+.af-you li b{font-weight:600}
 .af-sec{font-size:22px;line-height:28px;font-weight:700;margin:26px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .af-sec .link{font-size:15px;font-weight:400;color:var(--lime)}
 .af-sec small{font-size:13px;font-weight:500;color:var(--fg3)}
@@ -251,8 +259,10 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
 <section class="af-view" id="v-summary" aria-label="Summary">
   <header class="af-head" id="top">
     <p class="af-kick" data-draw="datekick">—</p>
-    <h1 class="af-lt">Summary</h1>
+    <div class="af-headrow"><h1 class="af-lt">Summary</h1><img class="af-avatar" alt="Ghazy" src="data:image/jpeg;base64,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"></div>
+    <p class="af-greet" data-draw="greet">Hi, <b>Ghazy</b></p>
     <p class="af-lead" data-draw="headline" data-source="calendar progress">—</p>
+    <ul class="af-card af-you" data-draw="foryou" data-source="latest stats progress" aria-label="Notes for you"></ul>
   </header>
 
   <div class="af-cols">
@@ -958,6 +968,48 @@ dash.calc('monthly', {
   const curWeek = (rows) => (rows.find((r) => r.date === G.today) || rows.find((r) => r.date > G.today) || rows[rows.length - 1]).program_week;
 
   dash.draw('datekick', (el) => { el.textContent = G.f(G.today, '%A, %-d %B'); });
+
+  G.NAME = 'Ghazy';
+  dash.draw('greet', (el) => {
+    const h = +new Intl.DateTimeFormat('en-GB', {timeZone: 'Africa/Cairo', hour: 'numeric', hourCycle: 'h23'}).format(new Date());
+    const g = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    el.replaceChildren(g + ', ', G.h('b', null, G.NAME));
+  });
+
+  // Short notes written to Ghazy, built only from recorded data. A line is left out when its data is missing.
+  dash.draw('foryou', (el) => {
+    const L = dash.data('latest'), S = dash.data('stats'), P = dash.data('progress');
+    el.replaceChildren();
+    const lines = [];
+    const add = (...parts) => { const li = G.h('li'); const sp = G.h('span'); sp.append(...parts); li.append(sp); lines.push(li); };
+    const lat = (k) => L.status === 'ok' && L.data ? L.data.find((x) => x.metric === k) : null;
+    const st = (key) => S.status === 'ok' && S.data ? S.data.find((x) => x.key === key) : null;
+    const sl = lat('sleep');
+    if (sl && sl.value != null && sl.days_ago <= 1) {
+      const gap = sl.value - G.SLEEP_TARGET;
+      add('You slept ', G.mk(G.h('b', null, sl.h + ' h ' + sl.m + ' min'), 'latest', 'value', 'metric=sleep'),
+        gap >= 0 ? ' last night. That meets your 7-hour target.' : gap > -0.5 ? ' last night, just under your 7-hour target.' : ' last night, below your 7-hour target. Try to get to bed earlier tonight.');
+    }
+    const sw = st('steps_W');
+    if (sw && sw.avg != null && sw.n >= 4) {
+      const short = G.STEP_TARGET - sw.avg;
+      add('You\'re averaging ', G.mk(G.h('b', null, G.fmtN(Math.round(sw.avg))), 'stats', 'avg', 'key=steps_W'),
+        short <= 0 ? ' steps a day over the last 7 days, above your 9,000 target.' : ' steps a day over the last 7 days, ' + G.fmtN(Math.round(short)) + ' short of your 9,000 target.');
+    }
+    const rw = st('rhr_W'), rm = st('rhr_M');
+    if (rw && rm && rw.avg != null && rm.avg != null && rw.n >= 4 && rm.n >= 14) {
+      const d = rw.avg - rm.avg;
+      if (Math.abs(d) >= 1.5) add('Your resting heart rate is ', G.mk(G.h('b', null, Math.abs(d).toFixed(1) + ' bpm ' + (d < 0 ? 'lower' : 'higher')), 'stats', 'avg', 'key=rhr_W'),
+        ' than your 30-day average' + (d < 0 ? '. That\'s a good sign.' : '. Keep an eye on sleep and recovery.'));
+    }
+    if (P.status === 'ok' && P.data && P.data[0]) {
+      const p = P.data[0], miss = p.sessions_done - p.sessions_logged;
+      if (miss > 0) add(G.mk(G.h('b', null, miss + ' of your sessions'), 'progress', 'sessions_logged', 0), ' still ' + (miss === 1 ? 'needs' : 'need') + ' weights and reps. Send them in chat and I\'ll log them.');
+      else if (p.sessions_done > 0) add('Every session you\'ve done is fully logged. Nice work.');
+    }
+    el.style.display = lines.length ? '' : 'none';
+    el.append(...lines);
+  });
 
   dash.draw('headline', (el) => {
     const c = dash.data('calendar'), p = dash.data('progress');
