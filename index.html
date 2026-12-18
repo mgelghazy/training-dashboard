@@ -318,11 +318,6 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
     <h2 class="af-sec" id="todo">Needs Attention</h2>
     <div class="af-list">
       <div data-draw="attention" data-source="workouts latest adherence" style="display:contents"></div>
-      <button class="af-row tap" data-tab="coaching">
-        <span class="af-ico org"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
-        <span class="af-rm"><span class="t" style="display:block">10 questions for your coach, not sent</span><span class="s" style="display:block">3 are best answered before Day 3 on Sat 19 Dec</span></span>
-        <svg class="af-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
     </div>
   </div>
   </div>
@@ -434,7 +429,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
   <header class="af-head">
     <p class="af-kick">Records, questions and reports</p>
     <h1 class="af-lt">Coaching</h1>
-    <p class="af-lead">Your coach decides the program. This is what is still open and what to bring to them.</p>
+    <p class="af-lead">Your coach decides the program. This is what is still open.</p>
   </header>
   <div class="af-cols">
   <div>
@@ -444,43 +439,21 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
     <h2 class="af-sec" id="needs-input">What I Need From You</h2>
     <section class="af-card">
       <ol class="af-ol">
-        <li><b>Day 2:</b> did "2x5kg" on the Bulgarian split squat mean a 5 kg dumbbell in each hand? Was "2x15kg" on the calf raise dumbbells or plates? Did you do the dead bug? <span class="af-pr p2">Records</span></li>
-        <li>How much does your bar weigh? Is it a 20 kg bar or lighter? (bench, row, overhead press, squat, RDL, hip thrust) <span class="af-pr p2">Records</span></li>
-        <li>For Day 1 and Day 2: how many sets, how many reps in each set, about how many reps you had left, and any pain. <span class="af-pr p2">Needed before progression</span></li>
-        <li>Your weight today, and which scale or app the 12 Dec chart came from. The last one I have is 116.5 kg from 12 Dec. <span class="af-pr p3">Body</span></li>
-        <li>Which machine you'll use for Day 3 intervals. Use the same one each time. <span class="af-pr p3">Day 3</span></li>
-        <li>Is the nutrition plan from the same coach? Is there one newer than the "first two weeks" plan? <span class="af-pr p2">Nutrition</span></li>
-        <li>Did a doctor prescribe Vitamin D, or check you before hard intervals? <span class="af-pr p2">Safety</span></li>
+        <li>Supplement doses (optional, for your records). <span class="af-pr p3">Health</span></li>
         <li>On 5 Dec, Apple Health has 119.0 kg and your report has 118.7 kg. Which is right? <span class="af-pr p3">Body</span></li>
       </ol>
       <p class="af-foot" style="margin:0">Also send a new Apple Health export each week; the next one is due around 25 Dec.</p>
     </section>
   </div>
   <div>
-    <h2 class="af-sec" id="coach-q">Questions for Your Coach <span class="af-tag warn">Not sent</span></h2>
-    <section class="af-card">
-      <ol class="af-ol">
-        <li>I started on Wednesday: Day 1 Wed, Day 2 Thu, Day 3 Sat, Day 4 Mon, the same spacing as your plan. Is that OK? <span class="af-pr p1">Before 19 Dec</span></li>
-        <li>The nutrition plan says carbs at lunch only; the training plan says carbs around the Day 3 interval session. What should I do on Day 3? <span class="af-pr p1">Before 19 Dec</span></li>
-        <li>Is the 1,600 kcal "first two weeks" plan still active? Do the 2 home workouts a week continue alongside the 4 gym days? <span class="af-pr p1">Before 19 Dec</span></li>
-        <li>Week 1 says "start at 3 sets". Does that apply to bench, row and squat, which are written as 4 sets? And is Week 1 3 reps in reserve (not 1–2)?</li>
-        <li>Are A1/A2, B1/B2, C1/C2, D1/D2 supersets, or straight sets in order?</li>
-        <li>For lifts with a fixed rep number (overhead press 3×8, RDL 3×8, hip thrust, trap bar, curls and others), how do I progress?</li>
-        <li>Protein is 1.6–2.2 g per kg. Which bodyweight should I use? (at 118.7 kg that is about 190–260 g)</li>
-        <li>For heart rate, should I use the formula (about 188 bpm max), the Watch's highest seen (192 bpm, football on 8 Dec), or do a field test?</li>
-        <li>Is there any knee limitation I should know about? (the nutrition plan avoided jumping for the knees)</li>
-        <li>What happens after the week-5 deload: repeat the cycle, or a new plan?</li>
-      </ol>
-      <p class="af-foot" style="margin:0">A WhatsApp-ready version is in your records (COACH_QUESTIONS_2026-12-18).</p>
-    </section>
 
     <h2 class="af-sec" id="program-status">Program Status</h2>
     <div class="af-list flat">
       <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Training plan</span><span class="s" style="display:block">Hybrid Athlete Blueprint v1, from your coach (13 Dec). Active since 16 Dec. Nothing changed.</span></span><span class="af-tag ok">Confirmed</span></div>
       <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Weekly schedule</span><span class="s" style="display:block">Wed / Thu / Sat / Mon is your adjustment of the coach's Mon / Tue / Thu / Sat. Weeks 2–5 are projected from week 1.</span></span><span class="af-tag warn">Not confirmed</span></div>
-      <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Week-1 sets</span><span class="s" style="display:block">Treated as 3 sets for every lift, including those written as 4 sets.</span></span><span class="af-tag warn">Pending</span></div>
+      <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Week-1 sets</span><span class="s" style="display:block">You did 4 sets on bench and row and 3 on squat. The week-1 rule says 3.</span></span><span class="af-tag blue">Logged</span></div>
       <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Heart-rate targets</span><span class="s" style="display:block">HRmax 188 bpm from the coach's formula (208 − 0.7 × 29). An estimate, not a tested value. Week 1 intervals ~169 bpm; Zone 2 113–131 bpm.</span></span><span class="af-tag blue">Calculated</span></div>
-      <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Nutrition plan</span><span class="s" style="display:block">Last known: 1,600 kcal, carbs at lunch only, 9,000 steps a day, 2 home workouts a week. It was for the "first two weeks" from about 27 Nov.</span></span><span class="af-tag warn">Status unknown</span></div>
+      <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Nutrition plan</span><span class="s" style="display:block">Last known: 1,600 kcal, carbs at lunch only, 9,000 steps a day, 2 home workouts a week. You confirmed this is your latest plan, but it is titled "first two weeks" from about 27 Nov.</span></span><span class="af-tag warn">Unconfirmed</span></div>
       <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Safety</span><span class="s" style="display:block">Stop right away if you feel dizzy, chest pain or unusual breathlessness. Stop any exercise that causes sharp or joint pain.</span></span><span class="af-tag red">Always</span></div>
     </div>
 
@@ -522,7 +495,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
     <div data-wday="D3" hidden>
       <h2 class="af-sec">Intervals <small>Part 1 · ~40 min</small></h2>
       <section class="af-card">
-        <p class="af-sub" style="margin:0 0 6px">Machine: assault bike, rower, incline treadmill or road bike, whatever lets you hold form while exhausted. Use the same one each time.</p>
+        <p class="af-sub" style="margin:0 0 6px">Machine: <b>treadmill</b> (your choice). Use the same one each time so rounds compare.</p>
         <div class="af-tl" data-draw="wotimeline" data-source="calendar"></div>
         <div class="af-zones" data-draw="wozones" data-source="calendar"></div>
         <ol class="af-ol" style="margin-top:14px;font-size:14px">
@@ -545,7 +518,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
       <div class="af-list" data-draw="exlist" data-section="Warm-up" data-source="plan workouts"></div>
       <h2 class="af-sec">Main Work</h2>
       <div class="af-list" data-draw="exlist" data-section="Main work" data-source="plan workouts"></div>
-      <p class="af-foot">Labels like A1/A2 are shown as your coach wrote them. Whether they are supersets is still a question for your coach; until then they are done as straight sets in order. Never go to failure on squat, deadlift or bench without a spotter.</p>
+      <p class="af-foot">Labels like A1/A2 are shown as your coach wrote them. They are done as straight sets in order. Never go to failure on squat, deadlift or bench without a spotter.</p>
     </div>
     <div data-wday="D4" hidden>
       <h2 class="af-sec">Zone 2 Finisher</h2>
@@ -570,7 +543,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
         <li>Anything you skipped or swapped.</li>
       </ol>
       <ol class="af-ol" data-wday="D3" hidden style="font-size:14px">
-        <li>The machine you used.</li>
+        <li>Speed and incline for the hard rounds.</li>
         <li>Your average heart rate for each hard round.</li>
         <li>How it felt, and whether you did the mobility flow.</li>
       </ol>
