@@ -699,7 +699,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
     s.append(p); return s;
   };
   G.chev = () => { const s = G.icon('chev'); s.setAttribute('class', 'af-chev'); s.setAttribute('stroke-width', '2.4'); return s; };
-  G.wcat = (type) => /strength/i.test(type) ? 'strength' : /soccer/i.test(type) ? 'soccer' : /walk/i.test(type) ? 'walking' : /cardio/i.test(type) ? 'cardio' : 'other';
+  G.wcat = (type) => /strength/i.test(type) ? 'strength' : /soccer/i.test(type) ? 'soccer' : /walk/i.test(type) ? 'walking' : /cardio|run/i.test(type) ? 'cardio' : 'other';
   G.wicon = (type) => ({strength: 'strength', soccer: 'soccer', walking: 'walk', cardio: 'cardio'})[G.wcat(type)] || (/bowl/i.test(type) ? 'bowling' : 'heart');
   G.minFmt = (m) => { m = Math.round(+m); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' m' : m + ' min'; };
 
@@ -1576,7 +1576,7 @@ dash.calc('monthly', {
       const c = G.h('div', 'af-card');
       const t = G.h('div', null, w.type + ' · ' + w.start_time.slice(0, 5) + '–' + w.end_time.slice(0, 5)); t.style.cssText = 'font-size:15px;font-weight:600;margin-bottom:12px';
       const g = G.h('div', 'af-kv');
-      const cell = (l, cls, field, txt, unit) => { const d = G.h('div'); d.append(G.h('div', 'l', l)); const v = G.h('div', 'v ' + cls); v.append(G.mk(G.h('span', null, txt), 'devworkouts', field, 'workout_id=' + w.workout_id), G.h('small', null, ' ' + unit)); d.append(v); g.append(d); };
+      const cell = (l, cls, field, txt, unit) => { const d = G.h('div'); d.append(G.h('div', 'l', l)); const v = G.h('div', 'v ' + cls); v.append(G.mk(G.h('span', null, txt ?? '—'), 'devworkouts', field, 'workout_id=' + w.workout_id), G.h('small', null, ' ' + unit)); d.append(v); g.append(d); };
       cell('Workout Time', 'c-yellow', 'duration_min', w.duration_min, 'MIN');
       cell('Total Calories', 'c-red', 'total_kcal', w.total_kcal, 'KCAL');
       cell('Avg. Heart Rate', 'c-hr', 'avg_hr_bpm', w.avg_hr_bpm, 'BPM');
