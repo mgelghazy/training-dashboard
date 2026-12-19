@@ -5,7 +5,7 @@ Reads the dashboard page (index.html) and the record CSVs, writes
 import json, sys, os, datetime
 T = '/mnt/project-files/training-system/'
 FILES = {'calendar':'04_TRAINING_CALENDAR.csv','workouts':'05_WORKOUT_LOG.csv','body':'07_BODY_MEASUREMENTS.csv',
-         'recovery':'08_RECOVERY_LOG.csv','plan':'17_PLAN_EXERCISES.csv','devworkouts':'18_DEVICE_WORKOUTS.csv','vo2':'19_VO2MAX_LOG.csv'}
+         'recovery':'08_RECOVERY_LOG.csv','plan':'17_PLAN_EXERCISES.csv','devworkouts':'18_DEVICE_WORKOUTS.csv','cardio':'06_CARDIO_LOG.csv','whoop':'20_WHOOP_WORKOUTS.csv','vo2':'19_VO2MAX_LOG.csv'}
 d3_path, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
 data = {k: open(T+v, encoding='utf-8').read() for k, v in FILES.items()}

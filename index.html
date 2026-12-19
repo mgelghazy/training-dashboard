@@ -532,8 +532,9 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
   </div>
   <div>
     <h2 class="af-sec">Apple Watch Recording</h2>
-    <div data-draw="worec" data-source="devworkouts calendar"></div>
+    <div data-draw="worec" data-source="devworkouts calendar cardio whoop"></div>
 
+    <div id="wo-sendme">
     <h2 class="af-sec">After the Session, Send Me</h2>
     <section class="af-card">
       <ol class="af-ol" data-wday="D1 D2 D4" style="font-size:14px">
@@ -549,6 +550,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
       </ol>
       <p class="af-foot" style="margin:0">This dashboard shows your records; it doesn't save entries. Tell me in the project chat and I'll update the records and this page.</p>
     </section>
+    </div>
     <div class="af-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span>Coach cues are your coach's words. "Simple steps" are my explanation. "Videos" opens your coach's YouTube search, not one checked video.</span></div>
   </div>
   </div>
@@ -1564,8 +1566,10 @@ dash.calc('monthly', {
     const dw = dash.data('devworkouts');
     el.replaceChildren();
     const r = calRow();
+    const sm = document.getElementById('wo-sendme'); if (sm) sm.hidden = !!(r && /^completed/.test(r.status || ''));
     if (dw.status !== 'ok') return G.msg(el, dw.status, 'Watch workouts');
-    const recs = r && r.session_id ? dw.data.filter((x) => x.linked_session_id === r.session_id) : [];
+    const wh = dash.data('whoop');
+    const recs = r && r.session_id ? dw.data.filter((x) => x.linked_session_id === r.session_id).concat(wh.status === 'ok' ? wh.data.filter((x) => x.linked_session_id === r.session_id) : []) : [];
     if (!recs.length) {
       const c = G.h('div', 'af-card'); c.append(G.h('p', 'muted', r && r.date > G.today ? 'This session is still ahead. Start a workout on your Apple Watch so its time and heart rate are recorded.' : 'No Apple Watch recording is linked to this session.'));
       c.firstChild.style.margin = '0'; c.firstChild.style.fontSize = '14px';
@@ -1573,19 +1577,53 @@ dash.calc('monthly', {
       el.append(c); return;
     }
     recs.forEach((w) => {
+      const ds = /^WHOOP/.test(w.workout_id) ? 'whoop' : 'devworkouts';
       const c = G.h('div', 'af-card');
       const t = G.h('div', null, w.type + ' · ' + w.start_time.slice(0, 5) + '–' + w.end_time.slice(0, 5)); t.style.cssText = 'font-size:15px;font-weight:600;margin-bottom:12px';
       const g = G.h('div', 'af-kv');
-      const cell = (l, cls, field, txt, unit) => { const d = G.h('div'); d.append(G.h('div', 'l', l)); const v = G.h('div', 'v ' + cls); v.append(G.mk(G.h('span', null, txt ?? '—'), 'devworkouts', field, 'workout_id=' + w.workout_id), G.h('small', null, ' ' + unit)); d.append(v); g.append(d); };
+      const cell = (l, cls, field, txt, unit) => { const d = G.h('div'); d.append(G.h('div', 'l', l)); const v = G.h('div', 'v ' + cls); v.append(G.mk(G.h('span', null, txt ?? '—'), ds, field, 'workout_id=' + w.workout_id), G.h('small', null, ' ' + unit)); d.append(v); g.append(d); };
       cell('Workout Time', 'c-yellow', 'duration_min', w.duration_min, 'MIN');
       cell('Total Calories', 'c-red', 'total_kcal', w.total_kcal, 'KCAL');
       cell('Avg. Heart Rate', 'c-hr', 'avg_hr_bpm', w.avg_hr_bpm, 'BPM');
       cell('Max Heart Rate', 'c-hr', 'max_hr_bpm', w.max_hr_bpm, 'BPM');
       c.append(t, g);
-      if (w.notes) c.append(G.mk(G.h('p', 'af-foot', w.notes + '.'), 'devworkouts', 'notes', 'workout_id=' + w.workout_id));
+      if (w.notes) c.append(G.mk(G.h('p', 'af-foot', w.notes + '.'), ds, 'notes', 'workout_id=' + w.workout_id));
       el.append(c);
     });
+    G.intervals(el, r);
   });
+
+  G.intervals = (el, r) => {
+    const cd = dash.data('cardio');
+    if (!r || !r.session_id || cd.status !== 'ok') return;
+    const rows = cd.data.filter((x) => x.session_id === r.session_id && /-(WU|I\d+|CD)$/.test(x.record_id));
+    if (!rows.length) return;
+    const parts = [];
+    rows.forEach((x) => {
+      const k = x.record_id.split('-').pop();
+      if (k === 'WU') parts.push(['Warm-up', x.work_duration, x.work_avg_hr, 'easy']);
+      else if (k === 'CD') parts.push(['Cool-down', x.work_duration, x.work_avg_hr, 'easy']);
+      else {
+        const n = k.slice(1);
+        parts.push(['Hard round ' + n, x.work_duration, x.work_avg_hr, 'work']);
+        if (x.recovery_duration) parts.push(['Easy ' + n, x.recovery_duration, x.recovery_avg_hr, 'rec']);
+      }
+    });
+    const h = G.h('h2', 'af-sec', 'Intervals'); el.append(h);
+    const c = G.h('div', 'af-card');
+    const tb = G.h('div'); tb.style.cssText = 'display:grid;grid-template-columns:1fr auto auto;gap:10px 16px;align-items:baseline;font-variant-numeric:tabular-nums';
+    ['Part', 'Time', 'Avg HR'].forEach((t) => { const d = G.h('div', 'muted', t); d.style.cssText = 'font-size:12px;text-align:' + (t === 'Part' ? 'left' : 'right'); tb.append(d); });
+    parts.forEach(([lab, t, hr, kind]) => {
+      const a = G.h('div', null, lab); a.style.cssText = 'font-size:15px;' + (kind === 'work' ? 'font-weight:600' : 'color:var(--fg2)');
+      const b = G.h('div', null, t || '—'); b.style.cssText = 'text-align:right;font-size:15px;color:#ffd60a';
+      const v = +hr; const hi = (kind === 'work' && v > 178) || (kind === 'rec' && v > 131);
+      const d = G.h('div', null, hr ? hr + ' bpm' + (hi ? ' ▲' : '') : '—'); d.style.cssText = 'text-align:right;font-size:15px;font-weight:600;color:' + (hi ? '#ff9f0a' : '#ff375f');
+      tb.append(a, b, d);
+    });
+    c.append(tb);
+    c.append(G.h('p', 'af-foot', 'Times and average heart rate from your Apple Watch segments. Plan targets (from your coach\'s % of max HR, max 188): hard rounds 169–178 bpm, easy minutes 113–131 bpm. ▲ = above that range. Record only; your coach decides any change.'));
+    el.append(c);
+  };
 
   dash.draw('exsheet', (el) => {
     const p = dash.data('plan');
