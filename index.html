@@ -2007,14 +2007,14 @@ dash.calc('monthly', {
     const b = dash.data('body');
     if (b.status !== 'ok') return G.msg(el, b.status, 'Body measurements');
     el.replaceChildren();
-    const names = {height: 'Height', body_fat_percent: 'Body fat', body_fat_mass: 'Body fat mass', skeletal_muscle_mass: 'Skeletal muscle mass', lean_body_mass: 'Lean body mass', visceral_fat_level: 'Visceral fat level', bmi: 'BMI', body_water_percent: 'Body water', bmr: 'BMR (scale estimate)', blood_pressure: 'Blood pressure', waist_circumference: 'Waist'};
+    const names = {height: 'Height', body_fat_percent: 'Body fat', body_fat_mass: 'Body fat mass', skeletal_muscle_mass: 'Skeletal muscle mass', lean_body_mass: 'Lean body mass', visceral_fat_level: 'Visceral fat level', bmi: 'BMI', body_water_percent: 'Body water', bmr: 'BMR (scale estimate)', blood_pressure: 'Blood pressure', chest_circumference: 'Chest', waist_circumference: 'Waist', inseam: 'Inseam'};
     const rows = b.data.filter((r) => r.measure !== 'weight');
     const order = Object.keys(names);
     rows.sort((a, c) => order.indexOf(a.measure) - order.indexOf(c.measure) || (a.data_source < c.data_source ? 1 : -1));
     rows.forEach((r) => {
       const row = G.h('div', 'af-row'); row.style.minHeight = '48px';
       const mid = G.h('span', 'af-rm'); const t = G.h('span', 't', names[r.measure] || r.measure); t.style.cssText = 'display:block;font-size:15px';
-      const s = G.h('span', 's', r.data_source + (r.notes ? ' · ' + r.notes : '')); s.style.display = 'block'; if (/conflict/i.test(r.notes || '')) s.classList.add('c-orange');
+      const s = G.h('span', 's', (r.date ? G.f(r.date, '%-d %b %Y') + ' · ' : '') + r.data_source + (r.notes ? ' · ' + r.notes : '')); s.style.display = 'block'; if (/conflict/i.test(r.notes || '')) s.classList.add('c-orange');
       mid.append(t, s);
       const rr = G.h('span', 'af-rr'); const v = G.mk(G.h('span', 'w', r.value), 'body', 'value', 'record_id=' + r.record_id); v.style.color = 'var(--fg)'; rr.append(v, G.h('span', null, r.unit === '%' ? '%' : r.unit));
       row.append(mid, rr); el.append(row);
