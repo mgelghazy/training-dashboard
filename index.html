@@ -2007,10 +2007,10 @@ dash.calc('monthly', {
     const b = dash.data('body');
     if (b.status !== 'ok') return G.msg(el, b.status, 'Body measurements');
     el.replaceChildren();
-    const names = {height: 'Height', body_fat_percent: 'Body fat', body_fat_mass: 'Body fat mass', skeletal_muscle_mass: 'Skeletal muscle mass', lean_body_mass: 'Lean body mass', visceral_fat_level: 'Visceral fat level', bmi: 'BMI', body_water_percent: 'Body water', bmr: 'BMR (scale estimate)', blood_pressure: 'Blood pressure', chest_circumference: 'Chest', waist_circumference: 'Waist', inseam: 'Inseam'};
+    const names = {height: 'Height', body_fat_percent: 'Body fat', body_fat_mass: 'Body fat mass', skeletal_muscle_mass: 'Skeletal muscle mass', lean_body_mass: 'Lean body mass', visceral_fat_level: 'Visceral fat level', bmi: 'BMI', body_water_percent: 'Body water', protein_percent: 'Protein ratio', bmr: 'BMR (scale estimate)', metabolic_age: 'Metabolic age (scale estimate)', seg_right_arm_fat_percent: 'Right arm fat', seg_left_arm_fat_percent: 'Left arm fat', seg_trunk_fat_percent: 'Trunk fat', seg_right_leg_fat_percent: 'Right leg fat', seg_left_leg_fat_percent: 'Left leg fat', spo2: 'Blood oxygen (SpO2)', blood_pressure: 'Blood pressure', chest_circumference: 'Chest', waist_circumference: 'Waist', inseam: 'Inseam'};
     const rows = b.data.filter((r) => r.measure !== 'weight');
     const order = Object.keys(names);
-    rows.sort((a, c) => order.indexOf(a.measure) - order.indexOf(c.measure) || (a.data_source < c.data_source ? 1 : -1));
+    rows.sort((a, c) => order.indexOf(a.measure) - order.indexOf(c.measure) || ((a.date || '') < (c.date || '') ? 1 : (a.date || '') > (c.date || '') ? -1 : 0) || (a.data_source < c.data_source ? 1 : -1));
     rows.forEach((r) => {
       const row = G.h('div', 'af-row'); row.style.minHeight = '48px';
       const mid = G.h('span', 'af-rm'); const t = G.h('span', 't', names[r.measure] || r.measure); t.style.cssText = 'display:block;font-size:15px';
