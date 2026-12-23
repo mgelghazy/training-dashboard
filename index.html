@@ -415,7 +415,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
   <div>
     <h2 class="af-sec" id="weights">Strength</h2>
     <div class="af-list" data-draw="strength" data-source="workouts"></div>
-    <p class="af-foot">Latest weights you reported. Reps, sets and effort are still missing, so no progression call or personal record can be made yet. Bar weight is unknown, so "Bar + plates" totals can't be added up.</p>
+    <p class="af-foot">Latest session for each exercise. Tap one to see every set and earlier sessions. Your bar is 20 kg. Weight increases are your coach's call.</p>
 
     <h2 class="af-sec" id="body-comp">Body Composition</h2>
     <div class="af-list flat" data-draw="bodycomp" data-source="body"></div>
@@ -657,6 +657,20 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
   G.enc = (s) => encodeURIComponent(s);
   G.msg = (el, st, what) => { el.replaceChildren(); const p = G.h('div', 'af-empty', st === 'error' ? what + ' could not load.' : st === 'loading' ? '—' : '—'); el.append(p); };
   G.hm = (hours) => { const mm = Math.floor(hours * 60 + 1e-6); return [Math.floor(mm / 60), mm % 60]; };
+  /* set-level rows (set_number 1, 2, 3…) become one entry per exercise and session; older one-row entries pass through */
+  G.setW = (r) => r.load_per_hand_kg && /^[\d.]+ kg$/.test(r.raw_weight_entry || '') ? r.load_per_hand_kg + ' kg per hand' : r.raw_weight_entry || '?';
+  G.bySession = (rows) => {
+    const m = new Map();
+    rows.forEach((r) => { const k = r.session_id + '|' + r.exercise_order; if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
+    return [...m.values()].map((g) => {
+      const f = g[0];
+      if (!g.every((r) => /^\d+$/.test(r.set_number || ''))) return {...f, sets: null, where: 'record_id=' + f.record_id};
+      const s = g.slice().sort((a, b) => a.set_number - b.set_number), w = s.map(G.setW);
+      const nums = w.map((x) => parseFloat(x)), lo = Math.min(...nums), hi = Math.max(...nums);
+      return {...f, sets: s, set_number: String(s.length), actual_reps: s.map((r) => r.actual_reps || '?').join(', '),
+        raw_weight_entry: new Set(w).size === 1 ? w[0] : lo + '–' + hi + (/per hand$/.test(w[0]) ? ' kg per hand' : ' kg'), where: 'session_id=' + f.session_id + '&exercise_order=' + f.exercise_order};
+    });
+  };
   G.fmtN = d3.format(',');
   G.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   G.lab = (r) => r.program_day === 'REST' ? 'Rest' : 'Day ' + r.program_day.slice(1);
@@ -1272,10 +1286,10 @@ dash.calc('monthly', {
       const sess = [...new Set(lifts.filter((r) => !r.actual_reps || r.actual_reps === 'unknown').map((r) => r.program_day))];
       if (sess.length) row('list', 'org', sess.map((d) => 'Day ' + d.slice(1)).join(' and ') + ': sets, reps and effort missing',
         'Weights are logged; ' + lifts.filter((r) => !r.actual_reps || r.actual_reps === 'unknown').length + ' exercises need reps before any progression');
-      const pend = w.data.filter((r) => /^PENDING/.test(r.weight_type || ''));
+      const pend = G.bySession(w.data).filter((r) => /^PENDING/.test(r.weight_type || ''));
       const unrep = w.data.filter((r) => /not reported/.test(r.completion_status || '') && !/^(WU|CD)$/.test(r.exercise_order));
       if (pend.length || unrep.length) row('warn', 'org', 'Confirm ' + [...pend.map((r) => r.exercise_name), ...unrep.map((r) => r.exercise_name + ' (not reported)')].join(', '),
-        pend.length ? 'Equipment for these weights is unclear' : 'Missing from your Day 2 table');
+        pend.length ? (pend.every((r) => /dumbbell/.test(r.weight_type)) ? 'Is the weight per hand, or both dumbbells together?' : 'Equipment for these weights is unclear') : 'Missing from your Day 2 table');
     }
     if (A.status === 'ok' && A.data) {
       const all = A.data.find((r) => r.week === 'all');
@@ -1522,7 +1536,7 @@ dash.calc('monthly', {
   const logFor = (day, order) => {
     const w = dash.data('workouts');
     if (w.status !== 'ok' || !order) return [];
-    return w.data.filter((x) => x.program_day === day && x.exercise_order === order).sort((a, b) => a.date < b.date ? 1 : -1);
+    return G.bySession(w.data.filter((x) => x.program_day === day && x.exercise_order === order)).sort((a, b) => a.date < b.date ? 1 : -1);
   };
 
   dash.draw('exlist', (el) => {
@@ -1549,7 +1563,7 @@ dash.calc('monthly', {
       const shown = same || logs.find((l) => l.raw_weight_entry);
       if (shown && shown.raw_weight_entry) {
         const col = G.h('span'); col.style.cssText = 'display:flex;flex-direction:column;align-items:flex-end;gap:1px;max-width:120px';
-        col.append(G.mk(G.h('span', 'w', shown.raw_weight_entry), 'workouts', 'raw_weight_entry', 'record_id=' + shown.record_id));
+        col.append(G.mk(G.h('span', 'w', shown.raw_weight_entry), 'workouts', 'raw_weight_entry', shown.where));
         col.append(G.h('span', 'faint', same ? (same.actual_reps === 'unknown' ? 'reps missing' : same.actual_reps + ' reps') : 'last time'));
         col.lastChild.style.fontSize = '11px';
         rr.append(col);
@@ -1666,10 +1680,10 @@ dash.calc('monthly', {
       const mid = G.h('span', 'af-rm');
       const tt = G.h('span', 't', G.f(l.date, '%a %-d %b') + ' · Week ' + l.program_week + (l.exercise_name !== x.exercise ? ' · ' + l.exercise_name : '')); tt.style.display = 'block';
       const ss = G.h('span', 's'); ss.style.display = 'block';
-      ss.textContent = 'Sets ' + (l.set_number && l.set_number !== 'unknown' ? l.set_number : 'unknown') + ' · reps ' + (l.actual_reps || 'unknown') + ' · RIR ' + (l.rir || 'unknown') + ' · target ' + l.prescribed_sets + ' × ' + l.prescribed_reps;
+      ss.textContent = l.sets ? l.sets.map((q) => q.actual_reps + ' × ' + G.setW(q)).join(' · ') + ' · RIR ' + (l.rir || 'unknown') + ' · target ' + l.prescribed_sets + ' × ' + l.prescribed_reps : 'Sets ' + (l.set_number && l.set_number !== 'unknown' ? l.set_number : 'unknown') + ' · reps ' + (l.actual_reps || 'unknown') + ' · RIR ' + (l.rir || 'unknown') + ' · target ' + l.prescribed_sets + ' × ' + l.prescribed_reps;
       const nn = G.mk(G.h('span', 's faint', l.confirmation_status + (l.notes ? '. ' + l.notes : '')), 'workouts', 'notes', 'record_id=' + l.record_id); nn.style.display = 'block';
       mid.append(tt, ss, nn);
-      const rr = G.h('span', 'af-rr'); rr.append(l.raw_weight_entry ? G.mk(G.h('span', 'w', l.raw_weight_entry), 'workouts', 'raw_weight_entry', 'record_id=' + l.record_id) : G.h('span', 'faint', l.completion_status || '—'));
+      const rr = G.h('span', 'af-rr'); rr.append(l.raw_weight_entry ? G.mk(G.h('span', 'w', l.raw_weight_entry), 'workouts', 'raw_weight_entry', l.where) : G.h('span', 'faint', l.completion_status || '—'));
       row.append(mid, rr); list.append(row);
     });
     el.append(list);
@@ -1985,17 +1999,19 @@ dash.calc('monthly', {
     const w = dash.data('workouts');
     if (w.status !== 'ok') return G.msg(el, w.status, 'Workout log');
     el.replaceChildren();
-    const lifts = w.data.filter((r) => r.raw_weight_entry);
+    const all = G.bySession(w.data.filter((r) => r.raw_weight_entry));
+    const key = (r) => r.program_day + '|' + r.exercise_order;
+    const lifts = all.filter((r) => !all.some((x) => key(x) === key(r) && x.date > r.date)).sort((a, b) => key(a) < key(b) ? -1 : 1);
     if (!lifts.length) { el.append(G.h('div', 'af-empty', 'No weights logged yet.')); return; }
     lifts.forEach((r) => {
       const b = G.h('button', 'af-row tap');
-      G.mk(b, 'workouts', 'raw_weight_entry', 'record_id=' + r.record_id);
+      G.mk(b, 'workouts', 'raw_weight_entry', r.where);
       const ic = G.h('span', 'af-ico sq ' + (r.program_day === 'D1' ? 'red' : 'cy'), r.program_day);
       const mid = G.h('span', 'af-rm'); const t = G.h('span', 't', r.exercise_name); t.style.display = 'block';
-      const n = w.data.filter((x) => x.program_day === r.program_day && x.exercise_order === r.exercise_order && x.raw_weight_entry).length;
+      const n = all.filter((x) => key(x) === key(r)).length;
       const s = G.h('span', 's', G.f(r.date, '%-d %b') + ' · target ' + r.prescribed_reps + ' reps · ' + n + ' session' + (n > 1 ? 's' : '') + ' logged'); s.style.display = 'block';
       mid.append(t, s);
-      if (/^PENDING/.test(r.weight_type)) { const q = G.h('span', 's c-orange', 'Equipment to confirm'); q.style.display = 'block'; mid.append(q); }
+      if (/^PENDING/.test(r.weight_type)) { const q = G.h('span', 's c-orange', /dumbbell/.test(r.weight_type) ? 'Per hand or both together? To confirm' : 'Equipment to confirm'); q.style.display = 'block'; mid.append(q); }
       const rr = G.h('span', 'af-rr'); const v = G.h('span', 'w', r.raw_weight_entry); v.style.maxWidth = '120px'; v.style.textAlign = 'right'; rr.append(v);
       b.append(ic, mid, rr);
       b.onclick = () => { const p = dash.data('plan'); const x = p.status === 'ok' ? p.data.find((q) => q.day === r.program_day && q.order === r.exercise_order) : null; if (x) G.openEx(r.program_day, x.order, x.exercise); };
