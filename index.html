@@ -667,7 +667,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
       if (!g.every((r) => /^\d+$/.test(r.set_number || ''))) return {...f, sets: null, where: 'record_id=' + f.record_id};
       const s = g.slice().sort((a, b) => a.set_number - b.set_number), w = s.map(G.setW);
       const nums = w.map((x) => parseFloat(x)), lo = Math.min(...nums), hi = Math.max(...nums);
-      return {...f, sets: s, set_number: String(s.length), actual_reps: s.map((r) => r.actual_reps || '?').join(', '),
+      return {...f, sets: s, rir: s[s.length - 1].rir, set_number: String(s.length), actual_reps: s.map((r) => r.actual_reps || '?').join(', '),
         raw_weight_entry: new Set(w).size === 1 ? w[0] : lo + '–' + hi + (/per hand$/.test(w[0]) ? ' kg per hand' : ' kg'), where: 'session_id=' + f.session_id + '&exercise_order=' + f.exercise_order};
     });
   };
