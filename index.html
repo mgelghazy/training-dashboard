@@ -453,7 +453,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
       <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Weekly schedule</span><span class="s" style="display:block">Wed / Thu / Sat / Mon is your adjustment of the coach's Mon / Tue / Thu / Sat. Weeks 2–5 are projected from week 1.</span></span><span class="af-tag warn">Not confirmed</span></div>
       <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Week-1 sets</span><span class="s" style="display:block">You did 4 sets on bench and row and 3 on squat. The week-1 rule says 3.</span></span><span class="af-tag blue">Logged</span></div>
       <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Heart-rate targets</span><span class="s" style="display:block">HRmax 188 bpm from the coach's formula (208 − 0.7 × 29). An estimate, not a tested value. Week 1 intervals ~169 bpm; Zone 2 113–131 bpm.</span></span><span class="af-tag blue">Calculated</span></div>
-      <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Nutrition plan</span><span class="s" style="display:block">Last known: 1,600 kcal, carbs at lunch only, 9,000 steps a day, 2 home workouts a week. You confirmed this is your latest plan, but it is titled "first two weeks" from about 27 Nov.</span></span><span class="af-tag warn">Unconfirmed</span></div>
+      <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Nutrition plan</span><span class="s" style="display:block">Phase 2, received 25 Dec: 1,600 kcal a day with 140–160 g protein, 100–120 g carbs and 55–70 g fat. Rice, pasta, potato and bread at lunch only. No beans, lentils, chickpeas or peanuts. If you train in the afternoon, eat lunch 2–3 hours before. Walk 20 min, 2–3 times a day. Weigh once a week, in the morning. The plan runs two weeks, then it is reviewed.</span></span><span class="af-tag ok">Active</span></div>
       <div class="af-row"><span class="af-rm"><span class="t" style="display:block">Safety</span><span class="s" style="display:block">Stop right away if you feel dizzy, chest pain or unusual breathlessness. Stop any exercise that causes sharp or joint pain.</span></span><span class="af-tag red">Always</span></div>
     </div>
 
@@ -576,7 +576,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
     <div data-draw="mextra" data-source="recovery body vo2"></div>
     <h2 class="af-sec">About</h2>
     <section class="af-card">
-      <p data-ma="steps" style="margin:0">Daily step count from your iPhone and Apple Watch. The dashed line is the 9,000 steps a day in your last nutrition plan; that plan's status is unconfirmed. A day still in progress (like the morning of an export) is shown faded and left out of averages.</p>
+      <p data-ma="steps" style="margin:0">Daily step count from your iPhone and Apple Watch. The dashed line is the 9,000 steps a day in your earlier nutrition plan; the new plan from 25 Dec doesn't mention a step target. A day still in progress (like the morning of an export) is shown faded and left out of averages.</p>
       <p data-ma="sleep" hidden style="margin:0">Time asleep from your Apple Watch (core + REM + deep). Each night counts on the day you woke up. The dashed line is the 7-hour minimum of your coach's 7–9 hours.</p>
       <p data-ma="exercise" hidden style="margin:0">Apple Exercise minutes: minutes of activity at or above a brisk walk, counted by your Watch. This is Apple's measure, not your coach's program.</p>
       <p data-ma="rhr" hidden style="margin:0">Your Apple Watch's daily resting heart rate. Day-to-day values move with sleep, stress and training, so the trend over weeks says more than a single day.</p>
@@ -642,7 +642,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
   G.AGE = 29;
   G.HRX = 208 - 0.7 * G.AGE;          // coach formula (Tanaka)
   G.HRMAX = Math.round(G.HRX);
-  G.STEP_TARGET = 9000;              // last nutrition plan (status pending)
+  G.STEP_TARGET = 9000;              // earlier nutrition plan; the 25 Dec plan sets no step target
   G.SLEEP_TARGET = 7;                // coach: 7–9 h
   G.DUR = {D1: '60–70 min', D2: '60–70 min', D3: '55–60 min', D4: '75–85 min'};
   G.state = {tab: 'summary', view: 'summary', week: null, sel: null, tw: null, wo: {day: 'D1', date: null}, mv: {metric: 'steps', range: 'M'}, ex: null, wf: 'all', daySel: null};
@@ -983,7 +983,7 @@ dash.calc('monthly', {
     if (sw && sw.avg != null && sw.n >= 4) {
       const short = G.STEP_TARGET - sw.avg;
       add('You\'re averaging ', G.mk(G.h('b', null, G.fmtN(Math.round(sw.avg))), 'stats', 'avg', 'key=steps_W'),
-        short <= 0 ? ' steps a day over the last 7 days, above your 9,000 target.' : ' steps a day over the last 7 days, ' + G.fmtN(Math.round(short)) + ' short of your 9,000 target.');
+        short <= 0 ? ' steps a day over the last 7 days, above the 9,000 in your earlier plan.' : ' steps a day over the last 7 days, ' + G.fmtN(Math.round(short)) + ' short of the 9,000 in your earlier plan.');
     }
     const rw = st('rhr_W'), rm = st('rhr_M');
     if (rw && rm && rw.avg != null && rm.avg != null && rw.n >= 4 && rm.n >= 14) {
@@ -1872,7 +1872,7 @@ dash.calc('monthly', {
       if (st.n) row(m.kind === 'dots' ? 'Lowest – highest' : 'Lowest – highest', [S('min', G.fmtV(k, st.min)), ' – ', S('max', G.fmtV(k, st.max)), u]);
     }
     row(m.kind === 'dots' ? 'Measurements' : 'Days with data', [S('n', st.n), m.kind === 'dots' ? '' : ' of ', m.kind === 'dots' ? '' : S('days', st.days)], m.kind === 'dots' ? null : 'Missing days are left out, not counted as zero');
-    if (m.target != null && st.n) row(k === 'steps' ? 'Days at 9,000+ steps' : 'Nights with 7+ hours', [S('met', st.met), ' of ', S('n', st.n)], k === 'steps' ? 'Target from your last nutrition plan (status unconfirmed)' : 'Coach: 7–9 hours');
+    if (m.target != null && st.n) row(k === 'steps' ? 'Days at 9,000+ steps' : 'Nights with 7+ hours', [S('met', st.met), ' of ', S('n', st.n)], k === 'steps' ? 'From your earlier nutrition plan; the new one sets no step target' : 'Coach: 7–9 hours');
     if (m.kind === 'dots' && st.change != null) row('Change in period', [S('change', (st.change > 0 ? '+' : '') + G.fmtV(k, st.change)), u], 'First to last measurement in ' + G.RANGE_NAME[range]);
     if (range !== 'All' && m.kind !== 'dots') {
       if (st.prev_avg != null) {
