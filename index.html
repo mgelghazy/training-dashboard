@@ -345,6 +345,7 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
         <span><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="none" stroke="#fa114f" stroke-width="3"/><circle cx="12" cy="2.5" r="2.5" fill="#ff9f0a"/></svg>Done, details missing</span>
         <span><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="none" stroke="#fa114f" stroke-opacity=".28" stroke-width="3"/></svg>Planned</span>
         <span><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="none" stroke="#ff9f0a" stroke-width="3" stroke-dasharray="2 2"/></svg>Not logged</span>
+        <span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="#8e8e93" stroke-width="2" stroke-linecap="round"/></svg>Skipped</span>
         <span><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="2" fill="#636366"/></svg>Rest</span>
       </div>
     </section>
@@ -678,12 +679,13 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
     if (r.program_day === 'REST') return 'rest';
     const s = String(r.status || '');
     if (s.startsWith('completed')) return /partial/.test(s) ? 'partial' : 'done';
+    if (s.startsWith('missed')) return 'missed';
     if (r.date < G.today) return 'unlogged';
     if (r.date === G.today) return 'today';
     return 'planned';
   };
-  G.stLabel = {done: 'Done', partial: 'Done · details missing', unlogged: 'Not logged yet', today: 'Today', planned: 'Planned', rest: 'Rest'};
-  G.stTag = {done: 'ok', partial: 'warn', unlogged: 'warn', today: 'red', planned: '', rest: ''};
+  G.stLabel = {done: 'Done', partial: 'Done · details missing', unlogged: 'Not logged yet', missed: 'Skipped', today: 'Today', planned: 'Planned', rest: 'Rest'};
+  G.stTag = {done: 'ok', partial: 'warn', unlogged: 'warn', missed: '', today: 'red', planned: '', rest: ''};
 
   const NS = 'http://www.w3.org/2000/svg';
   const P = {
@@ -754,14 +756,14 @@ window.__runAll=()=>{ ON.forEach(f=>f()); Object.keys(DRAW).forEach(runName); };
 /* ---------- calculations (shown in Sources) ---------- */
 dash.calc('progress', {
   title: 'Training ring numbers',
-  description: 'Sessions done this program week; days elapsed in the 35-day cycle (Cairo date); done sessions whose reps are all recorded.',
+  description: 'Sessions done this program week; days elapsed in the 35-day cycle (Cairo date); done sessions whose reps are all recorded and, on Day 3, whose mobility flow is reported.',
   inputs: ['calendar', 'workouts'],
   fn: (calendar, workouts) => {
     const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'Africa/Cairo'}).format(new Date());
     const cur = calendar.find((r) => r.date === today) || calendar.find((r) => r.date > today) || calendar[calendar.length - 1];
     const wk = calendar.filter((r) => r.program_week === cur.program_week && r.program_day !== 'REST');
     const done = calendar.filter((r) => r.program_day !== 'REST' && String(r.status).startsWith('completed'));
-    const fully = done.filter((s) => { const rows = workouts.filter((w) => w.session_id === s.session_id && w.raw_weight_entry); return rows.length > 0 && rows.every((w) => w.actual_reps && w.actual_reps !== 'unknown'); });
+    const fully = done.filter((s) => { const rows = workouts.filter((w) => w.session_id === s.session_id && w.raw_weight_entry); return rows.length > 0 && rows.every((w) => w.actual_reps && w.actual_reps !== 'unknown') && !workouts.some((w) => w.session_id === s.session_id && /^M\d/.test(w.exercise_order || '') && w.completion_status === 'unknown'); });
     const day = Math.round((Date.parse(today) - Date.parse('2026-12-16')) / 864e5) + 1;
     return [{week: cur.program_week, week_done: wk.filter((r) => String(r.status).startsWith('completed')).length, week_planned: wk.length,
       cycle_day: Math.max(0, Math.min(35, day)), cycle_days: 35, sessions_logged: fully.length, sessions_done: done.length}];
@@ -839,12 +841,12 @@ dash.calc('adherence', {
   inputs: ['calendar', 'workouts'],
   fn: (calendar, workouts) => {
     const t = GZ.today;
-    const full = (s) => { const rows = workouts.filter((w) => w.session_id === s.session_id && w.raw_weight_entry); return rows.length > 0 && rows.every((w) => w.actual_reps && w.actual_reps !== 'unknown'); };
+    const full = (s) => { const rows = workouts.filter((w) => w.session_id === s.session_id && w.raw_weight_entry); return rows.length > 0 && rows.every((w) => w.actual_reps && w.actual_reps !== 'unknown') && !workouts.some((w) => w.session_id === s.session_id && /^M\d/.test(w.exercise_order || '') && w.completion_status === 'unknown'); };
     const one = (rows, week) => {
       const ses = rows.filter((r) => r.program_day !== 'REST');
       const done = ses.filter((r) => String(r.status).startsWith('completed'));
       return {week, type: rows[0] ? rows[0].week_type : '', planned: ses.length, due: ses.filter((r) => r.date <= t).length, done: done.length,
-        logged: done.filter(full).length, unlogged: ses.filter((r) => r.date < t && !String(r.status).startsWith('completed')).length,
+        logged: done.filter(full).length, unlogged: ses.filter((r) => r.date < t && !/^(completed|missed)/.test(String(r.status))).length,
         upcoming: ses.filter((r) => r.date > t || (r.date === t && !String(r.status).startsWith('completed'))).length};
     };
     const weeks = [...new Set(calendar.map((r) => r.program_week))];
@@ -993,7 +995,7 @@ dash.calc('monthly', {
     }
     if (P.status === 'ok' && P.data && P.data[0]) {
       const p = P.data[0], miss = p.sessions_done - p.sessions_logged;
-      if (miss > 0) add(G.mk(G.h('b', null, miss + ' of your sessions'), 'progress', 'sessions_logged', 0), ' still ' + (miss === 1 ? 'needs' : 'need') + ' weights and reps. Send them in chat and I\'ll log them.');
+      if (miss > 0) add(G.mk(G.h('b', null, miss + ' of your sessions'), 'progress', 'sessions_logged', 0), ' still ' + (miss === 1 ? 'has' : 'have') + ' details missing. Send them in chat and I\'ll log them.');
       else if (p.sessions_done > 0) add('Every session you\'ve done is fully logged. Nice work.');
     }
     el.style.display = lines.length ? '' : 'none';
@@ -1087,6 +1089,7 @@ dash.calc('monthly', {
       const l = G.h('span', 'l', r.weekday[0]);
       const svg = d3.create('svg').attr('width', 30).attr('height', 30).attr('aria-hidden', 'true');
       if (st === 'rest') svg.append('circle').attr('cx', 15).attr('cy', 15).attr('r', 3).style('fill', '#48484a');
+      else if (st === 'missed') svg.append('path').attr('d', 'M10 10L20 20M20 10L10 20').style('stroke', '#8e8e93').style('stroke-width', 2.5).style('stroke-linecap', 'round');
       else if (st === 'unlogged') svg.append('circle').attr('cx', 15).attr('cy', 15).attr('r', 11).style('fill', 'none').style('stroke', 'var(--orange)').style('stroke-width', 5).style('stroke-dasharray', '3 3');
       else {
         ring(svg.append('g'), 15, 15, 11, 5.5, st === 'done' || st === 'partial' ? 1 : 0, 'var(--red)', false);
@@ -1376,6 +1379,7 @@ dash.calc('monthly', {
         G.mk(b, 'calendar', 'status', 'date=' + r.date);
         const svg = d3.create('svg').attr('width', 28).attr('height', 28).attr('aria-hidden', 'true');
         if (st === 'rest') svg.append('circle').attr('cx', 14).attr('cy', 14).attr('r', 3).style('fill', '#48484a');
+        else if (st === 'missed') svg.append('path').attr('d', 'M9.5 9.5L18.5 18.5M18.5 9.5L9.5 18.5').style('stroke', '#8e8e93').style('stroke-width', 2.5).style('stroke-linecap', 'round');
         else if (st === 'unlogged') svg.append('circle').attr('cx', 14).attr('cy', 14).attr('r', 10).style('fill', 'none').style('stroke', 'var(--orange)').style('stroke-width', 4.5).style('stroke-dasharray', '3 3');
         else { G.ring(svg.append('g'), 14, 14, 10, 5, st === 'done' || st === 'partial' ? 1 : 0, r.program_day === 'D3' ? 'var(--cyan)' : 'var(--red)', false);
           if (st === 'partial') svg.append('circle').attr('cx', 24.5).attr('cy', 3.5).attr('r', 3.2).style('fill', 'var(--orange)').style('stroke', 'var(--card)').style('stroke-width', 1.5); }
@@ -1434,7 +1438,7 @@ dash.calc('monthly', {
       const st = G.st(r);
       const b = G.h('button', 'af-row tap');
       G.mk(b, 'calendar', 'focus', 'date=' + r.date);
-      const ic = G.h('span', 'af-ico ' + (st === 'rest' ? 'gr' : st === 'done' || st === 'partial' ? '' : st === 'unlogged' ? 'org' : r.program_day === 'D3' ? 'cy' : 'red'));
+      const ic = G.h('span', 'af-ico ' + (st === 'rest' || st === 'missed' ? 'gr' : st === 'done' || st === 'partial' ? '' : st === 'unlogged' ? 'org' : r.program_day === 'D3' ? 'cy' : 'red'));
       if (st === 'rest') ic.append(G.icon('bed'));
       else if (st === 'done' || st === 'partial') ic.append(G.icon('check'));
       else ic.append(G.icon(r.program_day === 'D3' ? 'pulse' : 'strength'));
@@ -1624,6 +1628,20 @@ dash.calc('monthly', {
       }
     });
     const h = G.h('h2', 'af-sec', 'Intervals'); el.append(h);
+    if (!rows.some((x) => x.work_avg_hr)) {
+      const c = G.h('div', 'af-card'), tb = G.h('div');
+      tb.style.cssText = 'display:grid;grid-template-columns:1fr auto auto;gap:10px 16px;align-items:baseline;font-variant-numeric:tabular-nums';
+      const put = (t, css) => { const d = G.h('div', null, t); d.style.cssText = css; tb.append(d); };
+      ['Round', 'Speed / incline', 'Peak HR'].forEach((t, i) => put(t, 'font-size:12px;color:var(--fg2);text-align:' + (i ? 'right' : 'left')));
+      rows.filter((x) => x.interval_number).forEach((x) => {
+        const s = /speed ([\d.]+), incline ([\d.]+)/.exec(x.work_resistance_or_speed || ''), p = /^~?\d+/.exec(x.work_max_hr || '');
+        put('Hard round ' + x.interval_number, 'font-size:15px;font-weight:600');
+        put(s ? s[1] + ' / ' + s[2] : '—', 'text-align:right;font-size:15px;color:#ffd60a');
+        put(p ? p[0] + ' bpm' : '—', 'text-align:right;font-size:15px;font-weight:600;color:#ff375f');
+      });
+      c.append(tb, G.h('p', 'af-foot', 'Peaks are approximate, read from your Whoop graph. Settings are from your treadmill table, matched to rounds by heart rate; speed units are not confirmed. Round times and average heart rate were not reported. Plan range for hard rounds: 169–178 bpm. Record only; your coach decides any change.'));
+      el.append(c); return;
+    }
     const c = G.h('div', 'af-card');
     const tb = G.h('div'); tb.style.cssText = 'display:grid;grid-template-columns:1fr auto auto;gap:10px 16px;align-items:baseline;font-variant-numeric:tabular-nums';
     ['Part', 'Time', 'Avg HR'].forEach((t) => { const d = G.h('div', 'muted', t); d.style.cssText = 'font-size:12px;text-align:' + (t === 'Part' ? 'left' : 'right'); tb.append(d); });
@@ -2090,7 +2108,8 @@ dash.calc('monthly', {
       const dots = G.h('span'); dots.style.cssText = 'display:flex;gap:6px';
       const ses = c.status === 'ok' ? c.data.filter((x) => String(x.program_week) === r.week && x.program_day !== 'REST') : [];
       ses.forEach((x) => { const st = G.st(x); const svg = d3.create('svg').attr('width', 22).attr('height', 22).attr('role', 'img').attr('aria-label', G.lab(x) + ' ' + G.f(x.date, '%-d %b') + ': ' + G.stLabel[st]);
-        if (st === 'unlogged') svg.append('circle').attr('cx', 11).attr('cy', 11).attr('r', 8).style('fill', 'none').style('stroke', 'var(--orange)').style('stroke-width', 4).style('stroke-dasharray', '3 2');
+        if (st === 'missed') svg.append('path').attr('d', 'M7.5 7.5L14.5 14.5M14.5 7.5L7.5 14.5').style('stroke', '#8e8e93').style('stroke-width', 2.5).style('stroke-linecap', 'round');
+        else if (st === 'unlogged') svg.append('circle').attr('cx', 11).attr('cy', 11).attr('r', 8).style('fill', 'none').style('stroke', 'var(--orange)').style('stroke-width', 4).style('stroke-dasharray', '3 2');
         else G.ring(svg.append('g'), 11, 11, 8, 4.5, st === 'done' || st === 'partial' ? 1 : 0, 'var(--red)', false);
         dots.append(svg.node()); });
       const v = G.h('span', 'af-rr'); v.append(G.mk(G.h('span', 'w', r.done), 'adherence', 'done', 'week=' + r.week), '/', G.mk(G.h('span', null, r.planned), 'adherence', 'planned', 'week=' + r.week));
