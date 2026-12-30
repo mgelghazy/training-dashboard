@@ -1639,7 +1639,7 @@ dash.calc('monthly', {
         put(s ? s[1] + ' / ' + s[2] : '—', 'text-align:right;font-size:15px;color:#ffd60a');
         put(p ? p[0] + ' bpm' : '—', 'text-align:right;font-size:15px;font-weight:600;color:#ff375f');
       });
-      c.append(tb, G.h('p', 'af-foot', 'Peaks are approximate, read from your Whoop graph. Settings are from your treadmill table, matched to rounds by heart rate; speed units are not confirmed. Round times and average heart rate were not reported. Plan range for hard rounds: 169–178 bpm. Record only; your coach decides any change.'));
+      c.append(tb, G.h('p', 'af-foot', 'Peaks are approximate, read from your Whoop graph. Settings are from your treadmill table, matched to rounds by heart rate; speed is likely mph, worked out from your 19 Dec Watch pace on the same treadmill. Round times and average heart rate were not reported. Plan range for hard rounds: 169–178 bpm. Record only; your coach decides any change.'));
       el.append(c); return;
     }
     const c = G.h('div', 'af-card');
